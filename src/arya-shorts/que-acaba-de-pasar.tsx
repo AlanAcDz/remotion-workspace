@@ -13,6 +13,11 @@ import { ClosingCard, type VerdadOMitoProps } from "./verdad-o-mito";
 /** Seconds the timer bar takes to run out before the answer stamps. */
 export const TIMER_SECONDS = 3;
 
+/** Seconds a round's bar runs: its own duration when set, otherwise the default. */
+export function timerSecondsOf(round: Pick<QuizRound, "timerSeconds">): number {
+  return round.timerSeconds ?? TIMER_SECONDS;
+}
+
 export const LETTERS = ["A", "B", "C"] as const;
 
 type Letter = (typeof LETTERS)[number];
@@ -40,10 +45,16 @@ export interface QuizRound {
   timerFrom: number;
   /** Second the round leaves. */
   to: number;
+  /** Seconds this round's bar runs; defaults to TIMER_SECONDS. */
+  timerSeconds?: number;
+  /** Chip in the photo's lower right corner, e.g. "⏱ 2 s"; none when omitted. */
+  timerLabel?: string;
 }
 
 export type QueAcabaDePasarProps = {
   question: string;
+  /** Sticker on the photo's upper left corner for the whole game, e.g. "NIVEL EXPERTO". */
+  badge?: string;
   rounds: QuizRound[];
   closing: VerdadOMitoProps["closing"];
   cta: PosDemoProps["cta"];
@@ -52,7 +63,7 @@ export type QueAcabaDePasarProps = {
   end: number;
 };
 
-/** "¿Qué acaba de pasar?": Arya's face, three options, a three second bar, then the stamp. */
+/** "¿Qué acaba de pasar?": Arya's face, three options, a timer bar (3 s unless a round sets its own), then the stamp. */
 export function QueAcabaDePasar(props: QueAcabaDePasarProps) {
   const lastIndex = props.rounds.length - 1;
 
@@ -63,6 +74,7 @@ export function QueAcabaDePasar(props: QueAcabaDePasarProps) {
       {props.rounds.map((round, index) => (
         <Round key={round.photo} round={round} isLast={index === lastIndex} />
       ))}
+      {props.badge ? <Badge text={props.badge} /> : null}
       <ClosingCard closing={props.closing} cta={props.cta} />
     </ShortFrame>
   );
@@ -105,7 +117,7 @@ function Progress({ rounds }: { rounds: QuizRound[] }) {
       }}
     >
       {rounds.map((round) => {
-        const isDone = frame >= sec(round.timerFrom + TIMER_SECONDS);
+        const isDone = frame >= sec(round.timerFrom + timerSecondsOf(round));
         const isCurrent =
           frame >= sec(round.from) - SLIDE_FRAMES / 2 && frame < sec(round.to) - SLIDE_FRAMES / 2;
         const color = isDone ? ARYA.colors.accent : isCurrent ? ARYA.colors.ink : "#E3DACB";
@@ -132,7 +144,7 @@ function Round({ round, isLast }: { round: QuizRound; isLast: boolean }) {
   const half = SLIDE_FRAMES / 2;
   const enterAt = sec(round.from);
   const exitAt = sec(round.to);
-  const stampAt = sec(round.timerFrom + TIMER_SECONDS);
+  const stampAt = sec(round.timerFrom + timerSecondsOf(round));
 
   if (frame < enterAt - half || (!isLast && frame > exitAt + half)) {
     return null;
@@ -199,6 +211,7 @@ function Photo({ round, stampAt }: { round: QuizRound; stampAt: number }) {
       />
       <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: flash }} />
       <Stamp letter={round.answer} at={stampAt} />
+      {round.timerLabel ? <TimerChip text={round.timerLabel} /> : null}
     </div>
   );
 }
@@ -247,6 +260,57 @@ function Stamp({ letter, at }: { letter: Letter; at: number }) {
   );
 }
 
+/** How long this round's bar runs, in the photo's lower right corner, clear of the stamp. */
+function TimerChip({ text }: { text: string }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        right: 24,
+        bottom: 24,
+        padding: "8px 22px",
+        borderRadius: 999,
+        backgroundColor: "rgba(25, 38, 38, 0.78)",
+        color: "#FFFFFF",
+        fontFamily: POPPINS,
+        fontSize: 40,
+        fontWeight: 700,
+        letterSpacing: "-0.01em",
+      }}
+    >
+      {text}
+    </div>
+  );
+}
+
+/** A tilted sticker over the photo's upper left corner; it stays put while rounds slide under it. */
+function Badge({ text }: { text: string }) {
+  const frame = useCurrentFrame();
+  const wobble = interpolate(Math.sin(frame / 6), [-1, 1], [-7, -4]);
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: PHOTO.top - 14,
+        left: COLUMN.left - 14,
+        padding: "8px 22px",
+        borderRadius: 16,
+        backgroundColor: CORAL,
+        color: "#FFFFFF",
+        fontFamily: POPPINS,
+        fontSize: 36,
+        fontWeight: 700,
+        letterSpacing: "0.04em",
+        rotate: `${wobble}deg`,
+        boxShadow: "0 10px 24px rgba(25, 38, 38, 0.22)",
+      }}
+    >
+      {text}
+    </div>
+  );
+}
+
 function TimerBar({ round, stampAt }: { round: QuizRound; stampAt: number }) {
   const frame = useCurrentFrame();
   const sec = useSeconds();
@@ -255,7 +319,8 @@ function TimerBar({ round, stampAt }: { round: QuizRound; stampAt: number }) {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const isLastSecond = frame >= stampAt - sec(1);
+  // The bar turns coral for its last second, or its last half when it runs under two.
+  const isLastSecond = frame >= stampAt - sec(Math.min(1, timerSecondsOf(round) / 2));
 
   return (
     <div
