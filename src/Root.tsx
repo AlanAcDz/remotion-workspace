@@ -125,11 +125,16 @@ import { Lucha } from "./arya-shorts/lucha";
 import { aryaLuchaProps } from "./videos/av-20261127-lucha-escupe-pastillas.props";
 import { Juicio } from "./arya-shorts/juicio";
 import { aryaElJuicioProps } from "./videos/av-20261204-el-juicio.props";
+import { Memorama } from "./arya-shorts/memorama";
+import { aryaMemoramaProps } from "./videos/av-20261210-memorama.props";
 import { VerdadOMito } from "./arya-shorts/verdad-o-mito";
 import { aryaVerdadOMitoProps } from "./videos/av-20261125-verdad-o-mito.props";
 import { QueAcabaDePasar } from "./arya-shorts/que-acaba-de-pasar";
 import { aryaQueAcabaDePasarProps } from "./videos/av-20261129-que-acaba-de-pasar.props";
+import { aryaQueAcabaDePasarExpertoProps } from "./videos/av-20261205-que-acaba-de-pasar-experto.props";
 import { aryaVerdadOMitoGarrapatasProps } from "./videos/av-20261203-verdad-o-mito-garrapatas.props";
+import { AryaTieneRazon } from "./arya-shorts/arya-tiene-razon";
+import { aryaTieneRazonProps } from "./videos/av-20261209-arya-tiene-razon.props";
 import { CualFalta } from "./arya-shorts/cual-falta";
 import { aryaCualFaltaProps } from "./videos/av-20261124-cual-falta.props";
 import { QueDosis } from "./arya-shorts/que-dosis";
@@ -139,8 +144,16 @@ import { aryaEncuentraLasDiferenciasProps } from "./videos/av-20261122-encuentra
 import { aryaEncuentraLasDiferencias2Props } from "./videos/av-20261128-encuentra-las-diferencias-2.props";
 import { QueCamino } from "./arya-shorts/que-camino";
 import { aryaQueCaminoProps } from "./videos/av-20261202-que-camino.props";
+import { Laberinto } from "./arya-shorts/laberinto";
+import { aryaElLaberintoProps } from "./videos/av-20261206-el-laberinto.props";
+import { QueSigue } from "./arya-shorts/que-sigue";
+import { aryaQueSigueProps } from "./videos/av-20261207-que-sigue.props";
+import { QueEsEsto } from "./arya-shorts/que-es-esto";
+import { aryaQueEsEstoProps } from "./videos/av-20261208-que-es-esto.props";
 import { TrileRevancha } from "./arya-shorts/trile-revancha";
 import { aryaTrileLaRevanchaProps } from "./videos/av-20261126-trile-la-revancha.props";
+import { Pausa } from "./arya-shorts/pausa";
+import { aryaPausaElVideoProps } from "./videos/av-20261211-pausa-el-video.props";
 import { StoreVideo } from "./store-video/store-video";
 import {
   BON_FPS,
@@ -795,10 +808,24 @@ export const RemotionRoot: React.FC = () => {
           />
           <Composition
             {...aryaShort}
+            id="AryaMemorama"
+            component={Memorama}
+            durationInFrames={Math.round(aryaMemoramaProps.end * FPS)}
+            defaultProps={aryaMemoramaProps}
+          />
+          <Composition
+            {...aryaShort}
             id="AryaTrileLaRevancha"
             component={TrileRevancha}
             durationInFrames={Math.round(aryaTrileLaRevanchaProps.end * FPS)}
             defaultProps={aryaTrileLaRevanchaProps}
+          />
+          <Composition
+            {...aryaShort}
+            id="AryaPausa"
+            component={Pausa}
+            durationInFrames={Math.round(aryaPausaElVideoProps.end * FPS)}
+            defaultProps={aryaPausaElVideoProps}
           />
           <Composition
             {...aryaShort}
@@ -858,6 +885,13 @@ export const RemotionRoot: React.FC = () => {
           />
           <Composition
             {...aryaShort}
+            id="AryaTieneRazon"
+            component={AryaTieneRazon}
+            durationInFrames={Math.round(aryaTieneRazonProps.end * FPS)}
+            defaultProps={aryaTieneRazonProps}
+          />
+          <Composition
+            {...aryaShort}
             id="AryaExpediente"
             component={Expediente}
             durationInFrames={Math.round(aryaExpedienteProps.end * FPS)}
@@ -872,10 +906,38 @@ export const RemotionRoot: React.FC = () => {
           />
           <Composition
             {...aryaShort}
+            id="AryaQueAcabaDePasarExperto"
+            component={QueAcabaDePasar}
+            durationInFrames={Math.round(aryaQueAcabaDePasarExpertoProps.end * FPS)}
+            defaultProps={aryaQueAcabaDePasarExpertoProps}
+          />
+          <Composition
+            {...aryaShort}
             id="AryaQueCamino"
             component={QueCamino}
             durationInFrames={Math.round(aryaQueCaminoProps.end * FPS)}
             defaultProps={aryaQueCaminoProps}
+          />
+          <Composition
+            {...aryaShort}
+            id="AryaElLaberinto"
+            component={Laberinto}
+            durationInFrames={Math.round(aryaElLaberintoProps.end * FPS)}
+            defaultProps={aryaElLaberintoProps}
+          />
+          <Composition
+            {...aryaShort}
+            id="AryaQueSigue"
+            component={QueSigue}
+            durationInFrames={Math.round(aryaQueSigueProps.end * FPS)}
+            defaultProps={aryaQueSigueProps}
+          />
+          <Composition
+            {...aryaShort}
+            id="AryaQueEsEsto"
+            component={QueEsEsto}
+            durationInFrames={Math.round(aryaQueEsEstoProps.end * FPS)}
+            defaultProps={aryaQueEsEstoProps}
           />
         </Folder>
         <Folder name="arya-store">
